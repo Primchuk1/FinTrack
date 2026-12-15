@@ -16,8 +16,8 @@ export const registerSchema = z.object({
 });
 
 export const loginSchema = z.object({
-    email: z.email().max(255),
-    password: z.string().min(1).max(72)
+    email: z.string().trim().pipe(z.email().max(255)),
+    password: z.string().min(1).refine(password => Buffer.byteLength(password, "utf8") <= 72, "Password must not exceed 72 bytes")
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

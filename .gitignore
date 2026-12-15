@@ -27,3 +27,4 @@ dist-ssr
 !.env.example
 dist/
 server/src/generated/prisma/
+server/.test-build/
