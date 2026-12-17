@@ -1,0 +1,49 @@
+.shell:has(.workspace-nav) header { margin-bottom: 24px; }
+.workspace-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 36px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #d9e0d8;
+}
+.workspace-nav button, .ledger article button {
+  background: transparent;
+  color: #214f3d;
+  padding: 10px 14px;
+}
+.workspace-nav button:hover, .ledger article button:hover { background: #e7ede2; }
+.workspace-nav [aria-current=page], .workspace-nav [aria-current=page]:hover {
+  background: #214f3d;
+  color: white;
+}
+.ledger article, .ledger-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ledger article {
+  background: white;
+  border: 1px solid #e1e7dc;
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.ledger article > :first-child { flex: 1 1 230px; min-width: 0; }
+.ledger article p { font-size: 14px; margin: 4px 0 0; }
+.ledger article i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; }
+.ledger section h2 { font-size: 20px; margin: 28px 0 12px; }
+.ledger .income { color: #156847; }
+.ledger .expense { color: #9b402e; }
+.ledger-filter { margin: 24px 0; }
+.ledger-filter label { width: min(100%, 320px); margin: 0; }
+.ledger-filter select { width: 100%; display: block; font: inherit; font-size: 16px; color: inherit; padding: 10px; border: 1px solid #d9e0d8; border-radius: 8px; margin-top: 6px; }
+.ledger input[type=color] { padding: 4px; width: 72px; height: 42px; }
+@media (max-width: 520px) {
+  .workspace-nav button { font-size: 12px; padding: 10px 7px; }
+  .ledger article { gap: 6px; padding: 14px; }
+  .ledger article button { padding: 10px; }
+}

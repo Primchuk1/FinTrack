@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import './App.css'
+import Workspace from './Workspace'
 
 type User = { id: string; firstName: string; lastName: string; email: string }
 class ApiError extends Error {
@@ -25,6 +26,11 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [connectionError, setConnectionError] = useState(false)
+  const expireSession = useCallback(() => {
+    setUser(null)
+    setMode('login')
+    setError('Your session expired. Please sign in again.')
+  }, [])
   async function restoreSession() {
     setLoading(true); setError(''); setConnectionError(false)
     try { setUser(await authRequest('me')) }
@@ -60,16 +66,17 @@ function App() {
   }
   return (
     <main className="shell">
-      <header><a className="brand" href="/">FinTrack<span> / Personal finance</span></a></header>
+      <header><a className="brand" href="/">FinTrack<span> / Personal finance</span></a>
+        {user && <div className="identity"><span>{user.email}</span>
+          <button className="secondary" disabled={busy} onClick={() => void logout()}>Sign out</button>
+        </div>}
+      </header>
       {loading ? <section className="card" role="status">Opening your workspace…</section> :
         connectionError ? <section className="card"><h1>Let’s reconnect.</h1><p role="alert">{error}</p><button onClick={() => void restoreSession()}>Try again</button></section> :
-        user ? <section className="card welcome">
-          <span className="eyebrow">YOUR WORKSPACE</span><h1>Welcome, {user.firstName}.</h1>
-          <p>You’re signed in as <strong>{user.email}</strong>.</p>
-          <div className="empty-state"><h2>A fresh start for your finances.</h2><p>Your account is ready. Account and transaction tracking are coming next.</p></div>
+        user ? <>
           {error && <p className="error" role="alert">{error}</p>}
-          <button className="secondary" disabled={busy} onClick={() => void logout()}>{busy ? 'Signing out…' : 'Sign out'}</button>
-        </section> :
+          <Workspace key={user.id} onExpired={expireSession} />
+        </> :
         <div className="auth-layout">
           <section className="intro"><span className="eyebrow">MAKE ROOM FOR WHAT MATTERS</span><h1>Your money.<br />A clearer picture.</h1><p>A little clarity today.<br />More confidence for tomorrow.</p><div className="intro-line" /></section>
           <section className="card">

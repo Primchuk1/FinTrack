@@ -1,0 +1,58 @@
+header, .identity, .account-heading, .actions, .filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header, .account-heading { justify-content: space-between; }
+.identity { font-size: 14px; min-width: 0; }
+.identity span { overflow: hidden; text-overflow: ellipsis; }
+.identity button, .account-heading button { flex-shrink: 0; }
+.accounts { flex: 1; }
+.accounts h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); }
+.filters { margin: 28px 0; border-bottom: 1px solid #d9e0d8; }
+.filters button {
+  background: transparent;
+  color: #55695d;
+  padding: 14px 10px;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+}
+.filters [aria-pressed=true] { border-color: #214f3d; color: #173e35; }
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 20px;
+}
+.account-grid article { display: flex; flex-direction: column; padding: 26px; }
+.account-grid h2 { font-size: 23px; overflow-wrap: anywhere; margin-bottom: auto; }
+.account-grid dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  font-size: 14px;
+  margin: 24px 0;
+}
+.account-grid dt { color: #55695d; }
+.account-grid dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.actions { border-top: 1px solid #e1e7dc; padding-top: 18px; }
+.actions button { padding: 11px 16px; }
+.account-form { max-width: 540px; }
+.account-form h2 { margin: 0 0 24px; }
+.account-form input, .account-form select { font-size: 16px; font-weight: 400; }
+.account-form select {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px;
+  background: #fcfdfb;
+  color: inherit;
+  border: 1px solid #d9e0d8;
+  border-radius: 8px;
+}
+@media (max-width: 600px) {
+  .identity span { display: none; }
+  .account-heading { flex-wrap: wrap; }
+  .account-heading button { padding: 12px; }
+  .account-grid dl { grid-template-columns: 1fr; gap: 5px; }
+  .account-grid dd { text-align: left; margin-bottom: 10px; }
+}

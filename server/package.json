@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsc --project tsconfig.test.json && node --test .test-build/src/auth.test.js",
+    "test": "tsc --project tsconfig.test.json && node --test .test-build/src/auth.test.js .test-build/src/account.test.js",
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "db:migrate": "prisma migrate dev",
