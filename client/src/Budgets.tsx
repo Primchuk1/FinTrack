@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { api, money, SessionExpired, today } from './finance'
+import { api, money, SessionExpired } from './finance'
 import './Budgets.css'
 
-type Row = {
+export type Row = {
   id: string
   name: string
   color: string | null
@@ -14,8 +14,7 @@ type Row = {
 type Props = { busy: boolean; setBusy: (value: boolean) => void; onExpired: () => void }
 const format = (amount: string) => money.format(Number(amount))
 
-export default function Budgets(props: Props) {
-  const [month, setMonth] = useState(today().slice(0, 7))
+export default function Budgets({ month, setMonth, ...props }: Props & { month: string; setMonth: (month: string) => void }) {
   return <section className="accounts budgets">
     <div className="account-heading">
       <h1>Budgets</h1>

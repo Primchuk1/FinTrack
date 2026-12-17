@@ -1,0 +1,42 @@
+.dashboard { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.dashboard .account-heading { margin-bottom: 24px; }
+.dashboard label { margin: 0; }
+.dashboard input { font-size: 16px; font-weight: 400; }
+.metrics, .reports { display: grid; gap: 18px; }
+.metrics { grid-template-columns: 1.25fr repeat(3, 1fr); }
+.metrics > div {
+  min-width: 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e1e7dc;
+  border-radius: 16px;
+  font-size: 14px;
+}
+.metrics strong { display: block; margin: 10px 0; font-size: clamp(20px, 2vw, 28px); letter-spacing: -0.04em; }
+.metrics .worth { background: #173e35; color: white; }
+.worth button { color: #d7edb6; background: transparent; padding: 6px 0; font-size: 13px; }
+.dashboard .scope { font-size: 13px; margin: 14px 0 26px; }
+.reports { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.reports .card { padding: clamp(18px, 3vw, 32px); }
+.reports h2 { margin: 0 0 20px; font-size: 22px; }
+.report-line { padding: 16px 0; border-bottom: 1px solid #e1e7dc; }
+.report-line > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; }
+.report-line > div + div { margin-top: 8px; font-size: 13px; color: #55695d; }
+.report-line > div > :last-child { text-align: right; }
+.track, .report-line progress { flex: 1; min-width: 48px; width: 0; accent-color: #38735c; }
+.track { background: #edf2e8; border-radius: 6px; overflow: hidden; height: 8px; }
+.track div { height: 100%; min-width: 2px; }
+.reports .exceeded { color: #a13426; }
+.report-line:has(.exceeded) progress { accent-color: #a13426; }
+@media (max-width: 940px) {
+  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .reports { grid-template-columns: minmax(0, 1fr); }
+  .metrics { gap: 10px; }
+  .metrics > div { padding: 14px; }
+  .metrics strong { font-size: 18px; }
+}
+@media (max-width: 370px) {
+  .metrics { grid-template-columns: minmax(0, 1fr); }
+}

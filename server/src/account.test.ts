@@ -113,7 +113,7 @@ test("account management and ownership", async t => {
             await ledger(path, "DELETE", undefined, 204);
             assert.equal((await balances())[second.id], "-123.40");
         });
-        await t.test("monthly limits isolate users, include archived spending and follow transaction changes", async () => {
+        await t.test("monthly limits isolate users, include archived spending and follow transaction changes", async context => {
             const key = { categoryId: food.id, month: "2024-02" };
             const limit = { ...key, amount: "10.00" };
             const report = "budgets?month=2024-02";
@@ -131,6 +131,26 @@ test("account management and ownership", async t => {
             assert.equal(rows.length, 1);
             assert.equal(rows[0].spent, "12.11");
             assert.equal(rows[0].remaining, "-2.11");
+            await context.test("dashboard separates month-end balances, monthly flows and unbudgeted expenses", async () => {
+                const path = "dashboard?month=2024-02";
+                await ledger(path, "GET", undefined, 401, "");
+                await ledger("dashboard?month=2024-13", "GET", undefined, 400);
+                const feb = await ledger(path);
+                assert.equal(feb.netWorth, "-93.41");
+                assert.equal(feb.income, "0.10");
+                assert.equal(feb.expenses, "12.11");
+                assert.equal(feb.netIncome, "-12.01");
+                assert.deepEqual(feb.categories, rows);
+                assert.deepEqual(feb.budget, { planned: "10.00", spent: "12.11", remaining: "-2.11", unbudgeted: "0.00" });
+                const march = await ledger("dashboard?month=2024-03");
+                assert.equal(march.netWorth, "-105.52");
+                assert.equal(march.income, "0.00");
+                assert.equal(march.budget.unbudgeted, "12.11");
+                assert.equal((await ledger("dashboard?month=2024-01")).netWorth, "0.00");
+                const isolated = await ledger(path, "GET", undefined, 200, other);
+                assert.equal(isolated.netWorth, "-123.40");
+                assert.deepEqual(isolated.categories, []);
+            });
             assert.equal((await ledger("budgets?month=2024-03"))[0].amount, null);
             await ledger("budgets", "PUT", { ...limit, amount: "15.01" }, 204);
             await ledger("transactions/" + lunch.id, "PATCH", { amount: "0.02" });

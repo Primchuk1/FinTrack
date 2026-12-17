@@ -3,6 +3,7 @@ import Accounts, { type Account } from './Accounts'
 import { api, calendar, money, SessionExpired, today } from './finance'
 import './Workspace.css'
 import Budgets from './Budgets'
+import Dashboard from './Dashboard'
 
 type Category = {
   id: string
@@ -21,12 +22,13 @@ type Entry = {
   notes: string | null
 }
 type Props = { onExpired: () => void }
-const pages = ['Accounts', 'Categories', 'Transactions', 'Budgets'] as const
+const pages = ['Dashboard', 'Accounts', 'Categories', 'Transactions', 'Budgets'] as const
 type Page = typeof pages[number]
 const direction = { INCOME: 'Income', EXPENSE: 'Expense' }
 
 export default function Workspace({ onExpired }: Props) {
-  const [page, setPage] = useState<Page>('Accounts')
+  const [page, setPage] = useState<Page>('Dashboard')
+  const [month, setMonth] = useState(today().slice(0, 7))
   const [busy, setBusy] = useState(false)
   return <>
     <nav className="workspace-nav" aria-label="Finance">
@@ -34,7 +36,9 @@ export default function Workspace({ onExpired }: Props) {
         onClick={() => setPage(name)}>{name}</button>)}
     </nav>
     {page === 'Accounts' ? <Accounts onExpired={onExpired} /> :
-      page === 'Budgets' ? <Budgets onExpired={onExpired} busy={busy} setBusy={setBusy} /> :
+      page === 'Dashboard' ? <Dashboard month={month} setMonth={setMonth} onExpired={onExpired}
+        openBudgets={() => setPage('Budgets')} openAccounts={() => setPage('Accounts')} /> :
+      page === 'Budgets' ? <Budgets month={month} setMonth={setMonth} onExpired={onExpired} busy={busy} setBusy={setBusy} /> :
       <Ledger key={page} categoriesOnly={page === 'Categories'} onExpired={onExpired}
         busy={busy} setBusy={setBusy} />}
   </>
