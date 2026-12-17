@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Accounts, { type Account } from './Accounts'
 import { api, calendar, money, SessionExpired, today } from './finance'
 import './Workspace.css'
+import Budgets from './Budgets'
 
 type Category = {
   id: string
@@ -20,7 +21,7 @@ type Entry = {
   notes: string | null
 }
 type Props = { onExpired: () => void }
-const pages = ['Accounts', 'Categories', 'Transactions'] as const
+const pages = ['Accounts', 'Categories', 'Transactions', 'Budgets'] as const
 type Page = typeof pages[number]
 const direction = { INCOME: 'Income', EXPENSE: 'Expense' }
 
@@ -33,6 +34,7 @@ export default function Workspace({ onExpired }: Props) {
         onClick={() => setPage(name)}>{name}</button>)}
     </nav>
     {page === 'Accounts' ? <Accounts onExpired={onExpired} /> :
+      page === 'Budgets' ? <Budgets onExpired={onExpired} busy={busy} setBusy={setBusy} /> :
       <Ledger key={page} categoriesOnly={page === 'Categories'} onExpired={onExpired}
         busy={busy} setBusy={setBusy} />}
   </>

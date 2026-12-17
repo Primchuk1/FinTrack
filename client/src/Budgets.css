@@ -1,0 +1,15 @@
+.budgets .account-heading label { margin: 0; }
+.budgets input { font-size: 16px; font-weight: 400; }
+.budgets .account-grid { align-items: start; }
+.budgets .account-grid h2 { margin: 0; font-size: 21px; }
+.budgets i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; }
+.budgets article { overflow-wrap: anywhere; }
+.budgets article p { margin: 18px 0 8px; }
+.budgets article strong { color: #173e35; font-size: 19px; }
+.budgets progress { display: block; width: 100%; height: 14px; margin-bottom: 8px; accent-color: currentColor; }
+.budgets .over, .budgets .within { min-height: 48px; margin-bottom: 14px; font-size: 14px; font-weight: 600; }
+.budgets .over { color: #aa3925; }
+.budgets .within { color: #24664c; }
+.budgets form { margin: 0; }
+.budgets .actions { flex-wrap: wrap; }
+.budgets form button { flex: 1; }

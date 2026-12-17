@@ -113,8 +113,38 @@ test("account management and ownership", async t => {
             await ledger(path, "DELETE", undefined, 204);
             assert.equal((await balances())[second.id], "-123.40");
         });
+        await t.test("monthly limits isolate users, include archived spending and follow transaction changes", async () => {
+            const key = { categoryId: food.id, month: "2024-02" };
+            const limit = { ...key, amount: "10.00" };
+            const report = "budgets?month=2024-02";
+            await ledger(report, "GET", undefined, 401, "");
+            await ledger("budgets?month=2024-13", "GET", undefined, 400);
+            await ledger("budgets", "PUT", { ...limit, amount: "0" }, 400);
+            await ledger("budgets", "PUT", { ...limit, categoryId: pay.id }, 404);
+            await ledger("budgets", "PUT", limit, 404, other);
+            await ledger("budgets", "PUT", limit, 204);
+            await ledger("budgets", "DELETE", key, 204, other);
+            assert.deepEqual(await ledger(report, "GET", undefined, 200, other), []);
+            const lunch = await ledger("transactions", "POST", purchase, 201);
+            await ledger("transactions", "POST", { ...purchase, transactionDate: "2024-03-01" }, 201);
+            const rows = await ledger(report);
+            assert.equal(rows.length, 1);
+            assert.equal(rows[0].spent, "12.11");
+            assert.equal(rows[0].remaining, "-2.11");
+            assert.equal((await ledger("budgets?month=2024-03"))[0].amount, null);
+            await ledger("budgets", "PUT", { ...limit, amount: "15.01" }, 204);
+            await ledger("transactions/" + lunch.id, "PATCH", { amount: "0.02" });
+            await ledger("categories/" + food.id, "PATCH", { isArchived: true });
+            assert.equal((await ledger(report))[0].remaining, "14.99");
+            await ledger("budgets", "PUT", limit, 404);
+            await ledger("budgets", "DELETE", key, 204);
+            const [unbudgeted] = await ledger(report);
+            assert.equal(unbudgeted.amount, null);
+            assert.equal(unbudgeted.spent, "0.02");
+        });
     } finally {
         server.close();
+        await prisma.budget.deleteMany({ where: { user: { email: { in: emails } } } });
         await prisma.transaction.deleteMany({ where: { account: { user: { email: { in: emails } } } } });
         await prisma.category.deleteMany({ where: { user: { email: { in: emails } } } });
         await prisma.account.deleteMany({ where: { user: { email: { in: emails } } } });

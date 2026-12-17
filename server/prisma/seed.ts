@@ -14,7 +14,8 @@ async function main() {
 
     console.log("Starting database seed...");
 
-    const passwordHash = await bcrypt.hash("DemoPassword123!", 12);
+    const email = process.env.SEED_EMAIL?.trim().toLowerCase() || "demo@example.com";
+    const passwordHash = await bcrypt.hash(process.env.SEED_PASSWORD || "DemoPassword123!", 12);
 
     const date = (value: string) =>
         new Date(`${value}T00:00:00.000Z`);
@@ -24,28 +25,18 @@ async function main() {
         // 1. CREATE DEMO USER
         // ==========================================
 
-        const user = await tx.user.upsert({
-            where: {
-                email: "demo@example.com",
-            },
-            update: {},
-            create: {
-                email: "demo@example.com",
+        if (await tx.user.findUnique({ where: { email } })) {
+            console.log("Seed user already exists. Skipping seed.");
+            return;
+        }
+        const user = await tx.user.create({
+            data: {
+                email,
                 passwordHash,
                 firstName: "Alex",
                 lastName: "Morgan",
             },
         });
-
-        // Stop if the demo user already has financial data
-        const existingAccounts = await tx.account.count({
-            where: { userId: user.id },
-        });
-
-        if (existingAccounts > 0) {
-            console.log("Demo data already exists. Skipping seed.");
-            return;
-        }
 
         // ==========================================
         // 2. CREATE ACCOUNTS
