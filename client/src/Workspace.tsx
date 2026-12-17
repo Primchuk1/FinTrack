@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import Accounts, { type Account } from './Accounts'
 import { api, calendar, money, SessionExpired, today } from './finance'
 import './Workspace.css'
@@ -52,6 +52,11 @@ function Ledger({ categoriesOnly, onExpired, busy, setBusy }: LedgerProps) {
   const [editor, setEditor] = useState<string | null>(null)
   const [archived, setArchived] = useState(false)
   const [filter, setFilter] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [period, setPeriod] = useState('')
+  const [dateFilter, setDateFilter] = useState('')
+  const [sort, setSort] = useState('newest')
+  const filteringByType = categoryFilter === 'INCOME' || categoryFilter === 'EXPENSE'
   const resource = categoriesOnly ? 'categories' : 'transactions'
   const noun = categoriesOnly ? 'category' : 'transaction'
 
@@ -87,6 +92,10 @@ function Ledger({ categoriesOnly, onExpired, busy, setBusy }: LedgerProps) {
       await api(resource + (id ? '/' + id : ''), !body ? 'DELETE' : id ? 'PATCH' : 'POST', body)
       if (!id) setArchived(false)
       if (body && 'accountId' in body && filter) setFilter(String(body.accountId))
+      if (body && 'categoryId' in body) {
+        const categoryId = String(body.categoryId)
+        if (categoryFilter) setCategoryFilter(filteringByType ? categoryMap.get(categoryId)?.type ?? '' : categoryId)
+      }
       setEditor(null)
       reload()
     } catch (err) {
@@ -107,11 +116,24 @@ function Ledger({ categoriesOnly, onExpired, busy, setBusy }: LedgerProps) {
   const available = accounts.filter(a => !a.isArchived || a.id === entry?.accountId)
   const choices = categories.filter(c => !c.isArchived || c.id === entry?.categoryId)
   const visible = categories.filter(c => c.isArchived === archived)
-  const rows = entries.filter(e => !filter || filter === e.accountId)
+  const categoryMap = new Map(categories.map(c => [c.id, c]))
+  const years = period === 'year'
+    ? [...new Set(entries.map(e => e.transactionDate.slice(0, 4)))].sort().reverse()
+    : []
+  const rows = entries.filter(e =>
+    (!filter || filter === e.accountId) &&
+    e.transactionDate.startsWith(dateFilter) &&
+    (!categoryFilter || categoryFilter === e.categoryId || categoryFilter === categoryMap.get(e.categoryId)?.type))
+  rows.sort((a, b) => {
+    const newest = b.transactionDate.localeCompare(a.transactionDate)
+    if (sort === 'oldest') return -newest
+    if (sort === 'largest') return Number(b.amount) - Number(a.amount) || newest
+    if (sort === 'smallest') return Number(a.amount) - Number(b.amount) || newest
+    return newest
+  })
   const selected = accounts.find(a => a.id === filter)
   const ready = categoriesOnly || (available.length > 0 && choices.length > 0)
   const accountMap = new Map(accounts.map(a => [a.id, a]))
-  const categoryMap = new Map(categories.map(c => [c.id, c]))
   const alert = error && <p role="alert" className="error">{error}</p>
 
   return <section className="accounts ledger">
@@ -134,7 +156,8 @@ function Ledger({ categoriesOnly, onExpired, busy, setBusy }: LedgerProps) {
             <option value="">Choose an account</option>
             {available.map(a => <option key={a.id} value={a.id}>{a.name}{a.isArchived && ' (archived)'}</option>)}
           </select></label>
-          <label>Category<select name="categoryId" required defaultValue={entry?.categoryId ?? ''}>
+          <label>Category<select name="categoryId" required
+            defaultValue={entry?.categoryId ?? (filteringByType || categoryMap.get(categoryFilter)?.isArchived ? '' : categoryFilter)}>
             <option value="">Choose income or expense</option>
             {(['INCOME', 'EXPENSE'] as const).map(type => <optgroup key={type} label={direction[type]}>
               {choices.filter(c => c.type === type).map(c => <option key={c.id} value={c.id}>
@@ -182,9 +205,49 @@ function Ledger({ categoriesOnly, onExpired, busy, setBusy }: LedgerProps) {
             <option value="">All accounts</option>
             {accounts.map(a => <option key={a.id} value={a.id}>{a.name}{a.isArchived && ' (archived)'}</option>)}
           </select></label>
+          <label>Category<select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+            <option value="">All categories</option>
+            {(['INCOME', 'EXPENSE'] as const).map(type => <Fragment key={type}>
+              <option value={type} className="category-heading">{direction[type]}</option>
+              {categories.filter(c => c.type === type).map(c => <option key={c.id} value={c.id}>
+                {'\u2003'}{c.name}{c.isArchived && ' (archived)'}
+              </option>)}
+            </Fragment>)}
+          </select></label>
+          <label>Period<select value={period} onChange={e => {
+            setPeriod(e.target.value)
+            setDateFilter('')
+          }}>
+            <option value="">All dates</option>
+            <option value="date">Specific date</option>
+            <option value="month">Month</option>
+            <option value="year">Year</option>
+          </select></label>
+          {period === 'year' ? <label>Year<select value={dateFilter} onChange={e => setDateFilter(e.target.value)}>
+            <option value="">All years</option>
+            {years.map(year => <option key={year}>{year}</option>)}
+          </select></label> : period && <label>{period === 'date' ? 'Date' : 'Month'}
+            <input key={period} type={period} value={dateFilter} onChange={e => setDateFilter(e.target.value)} />
+          </label>}
+          <label>Sort by<select value={sort} onChange={e => setSort(e.target.value)}>
+            <option value="newest">Date · newest first</option>
+            <option value="oldest">Date · oldest first</option>
+            <option value="largest">Amount · largest first</option>
+            <option value="smallest">Amount · smallest first</option>
+          </select></label>
+        </div>
+        <div className="ledger-results">
+          <span role="status">{rows.length} {rows.length === 1 ? 'transaction' : 'transactions'}</span>
+          {(filter || categoryFilter || period) && <button className="text-button" onClick={() => {
+            setFilter('')
+            setCategoryFilter('')
+            setPeriod('')
+            setDateFilter('')
+          }}>Clear filters</button>}
           {selected && <strong>Current balance {money.format(Number(selected.currentBalance))}</strong>}
         </div>
-        {!rows.length && ready && <p>No transactions yet.</p>}
+        {!rows.length && <p role="status">{filter || categoryFilter || dateFilter
+          ? 'No transactions match these filters.' : 'No transactions yet.'}</p>}
         {rows.map(row => {
           const c = categoryMap.get(row.categoryId)
           const income = c?.type === 'INCOME'

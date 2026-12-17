@@ -38,9 +38,12 @@
 .ledger section h2 { font-size: 20px; margin: 28px 0 12px; }
 .ledger .income { color: #156847; }
 .ledger .expense { color: #9b402e; }
-.ledger-filter { margin: 24px 0; }
-.ledger-filter label { width: min(100%, 320px); margin: 0; }
-.ledger-filter select { width: 100%; display: block; font: inherit; font-size: 16px; color: inherit; padding: 10px; border: 1px solid #d9e0d8; border-radius: 8px; margin-top: 6px; }
+.ledger-filter { margin: 24px 0; justify-content: flex-start; }
+.ledger-results { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; font-size: 14px; }
+.ledger-results strong { margin-left: auto; }
+.ledger-filter .category-heading { font-weight: 700; }
+.ledger-filter label { flex: 1 1 190px; min-width: 0; margin: 0; }
+.ledger-filter select, .ledger-filter input { width: 100%; min-width: 0; height: 44px; display: block; font: inherit; font-size: 15px; color: inherit; background: white; padding: 10px; border: 1px solid #d9e0d8; border-radius: 8px; margin-top: 6px; }
 .ledger input[type=color] { padding: 4px; width: 72px; height: 42px; }
 @media (max-width: 520px) {
   .workspace-nav button { font-size: 12px; padding: 10px 7px; }
